@@ -2,7 +2,8 @@ name: Daily crawl
 
 on:
   schedule:
-    - cron: "17 1 * * *" # 06:47 IST, daily
+    - cron: "17 1 * * *" # 06:47 IST — picks up jobs posted overnight (US hours: HN, remote boards)
+    - cron: "47 13 * * *" # 19:17 IST — picks up jobs Indian startups posted during office hours
   workflow_dispatch: {}
 
 concurrency:
