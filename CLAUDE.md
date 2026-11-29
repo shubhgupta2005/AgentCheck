@@ -21,7 +21,11 @@ is to reply, flags ghost/scam listings, and matches/tailors the user's resume to
 - `.github/workflows/ci.yml`: typecheck, lint, tests and build on every push to `main`
 - UI: `src/app/(feed)` is the home feed (route group so its loading skeleton doesn't wrap job pages and break 404s);
   theme tokens live in `globals.css` (`dark:` follows `<html data-theme>`, set before paint by `src/lib/theme.ts`);
-  saved/hidden jobs and "new since last visit" are per-browser in `src/lib/use-job-prefs.ts`
+  saved/hidden jobs and "new since last visit" live in `src/lib/use-job-prefs.ts` (browser, or account when signed in)
+
+Accounts: email + password via Supabase Auth (`@supabase/ssr`; `src/middleware.ts` refreshes the session,
+`src/lib/supabase/`, `src/lib/use-user.ts`, `/login`, `/signup`). No Google sign-in (owner's choice). Optional:
+hidden when `NEXT_PUBLIC_SUPABASE_*` are unset. Saved/hidden jobs sync to `job_prefs` (migration 0002).
 
 Resume text stays in the browser (localStorage); it is sent to the server only for parsing (not stored) and when the
 user clicks "Tailor my resume".

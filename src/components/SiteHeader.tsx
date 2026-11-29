@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { THEME_KEY as KEY } from "@/lib/theme";
+import { AccountMenu } from "./AccountMenu";
 
 type Theme = "system" | "light" | "dark";
 
@@ -95,6 +96,7 @@ export function SiteHeader() {
             GitHub
           </a>
           <ThemeToggle />
+          <AccountMenu />
         </div>
       </div>
     </header>

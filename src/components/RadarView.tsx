@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { CITY_FILTERS } from "@/lib/classify";
 import type { CompanyLead } from "@/lib/radar";
 import { matchSkills } from "@/lib/skills";
+import { authEnabled } from "@/lib/supabase/config";
 import type { Quadrant, Scored, SourceId } from "@/lib/types";
 import { useJobPrefs } from "@/lib/use-job-prefs";
 import { useResume } from "@/lib/use-resume";
@@ -374,14 +375,28 @@ export function RadarView({ data }: { data: ClientRadar }) {
           )}
 
           {tab === "saved" && (
-            <ul className="space-y-3">
-              {savedJobs.map((j) => (
-                <JobCard key={j.id} job={j} prefs={prefs} />
-              ))}
-              {savedJobs.length === 0 && (
-                <EmptyState title="No saved jobs yet" body="Tap ☆ Save on any job to keep it here. Saved jobs live in this browser." />
+            <>
+              {prefs.syncError && <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{prefs.syncError}</p>}
+              {!prefs.signedIn && authEnabled && (
+                <p className="mb-3 text-sm text-muted">
+                  <Link href="/signup" className="underline">
+                    Create an account
+                  </Link>{" "}
+                  to keep saved jobs on every device.
+                </p>
               )}
-            </ul>
+              <ul className="space-y-3">
+                {savedJobs.map((j) => (
+                  <JobCard key={j.id} job={j} prefs={prefs} />
+                ))}
+                {savedJobs.length === 0 && (
+                  <EmptyState
+                    title="No saved jobs yet"
+                    body={`Tap ☆ Save on any job to keep it here.${prefs.signedIn ? "" : " Saved jobs live in this browser until you log in."}`}
+                  />
+                )}
+              </ul>
+            </>
           )}
 
           {tab === "companies" && (

@@ -49,6 +49,14 @@ Every score is a sum of explained signals. Each card shows the `+12` / `-18` lin
   a short note to the hiring team, and interview topics. Needs `ANTHROPIC_API_KEY` on the server; without it the
   button explains that it is not configured.
 
+## Accounts (email + password)
+
+Optional. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, run
+`supabase/migrations/0002_accounts.sql`, and turn off **Confirm email** in Supabase (Authentication → Sign In /
+Providers → Email). Signed-in users' saved and hidden jobs sync to the `job_prefs` table (RLS: each user sees only
+their own rows); jobs saved before signing up are merged in on first login. Without the variables, login is hidden
+and everything stays in the browser.
+
 ## Sources
 
 All public APIs/feeds, used within their terms:
