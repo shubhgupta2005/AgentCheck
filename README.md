@@ -35,6 +35,18 @@ Every score is a sum of explained signals. Each card shows the `+12` / `-18` lin
 | Seniority + location | Hides senior roles and US-only "remote" jobs a student in India can't get |
 | Apply channel | Ashby/Lever/Greenhouse ≈ 5 min; Workday/Taleo ≈ 30+ min with account creation |
 
+## Resume match & tailoring
+
+- **Upload a resume** (PDF or pasted text). The server extracts the text and keeps nothing; the resume lives in the
+  browser's localStorage.
+- **Skill match %** on every job, computed on the device from a skill dictionary (`src/lib/skills.ts`). Each job page
+  shows which of the posting's skills you have and which are missing.
+- **Job pages** (`/jobs/<id>`) show the company's full posting, every scoring reason, and company/funding context.
+- **Tailor my resume** sends the resume and that posting to Claude, which returns a fit verdict, rewritten bullets
+  (only facts already on the resume, never invented ones), keywords to mirror for ATS, gaps with ways to close them,
+  a short note to the hiring team, and interview topics. Needs `ANTHROPIC_API_KEY` on the server; without it the
+  button explains that it is not configured.
+
 ## Sources
 
 All public APIs/feeds, used within their terms:
@@ -51,7 +63,7 @@ All public APIs/feeds, used within their terms:
 npm install
 npm run crawl      # fetch all sources → data/store.json (keeps history between runs)
 npm run dev        # http://localhost:3000
-npm test           # parser, classifier, scoring and history tests
+npm test           # parser, classifier, scoring, history and skill-matching tests
 ```
 
 > Behind a corporate/sandbox proxy, run the crawler with `NODE_USE_ENV_PROXY=1 npm run crawl` (Node ≥ 22.21).
@@ -79,7 +91,8 @@ supabase/migrations/        Postgres schema (jobs history, tracker, community re
 - [x] Reply-likelihood, ghost-risk, scam and effort scoring with explanations
 - [x] Job history: first-seen, closed, repost detection
 - [ ] Move storage to Supabase + scheduled daily crawl
-- [ ] Resume upload → match % and missing skills per job (pgvector)
+- [x] Resume upload → skill match % and missing skills per job
+- [x] Job pages with the full posting + AI resume tailoring
 - [ ] Application tracker + "Did you hear back?" prompts → **real reply rates per company**
 - [ ] Personalised outreach drafts for company leads
 - [ ] More sources: Workday career sites, Indian startup boards
