@@ -74,6 +74,37 @@ describe("scam check", () => {
   });
 });
 
+describe("experience", () => {
+  it("penalises postings that ask for years of experience and hides them from freshers", () => {
+    const s = scoreJob(job({ title: "Product Engineer, Backend", description: "Experience: 2–3 years. " + "x".repeat(200) }), {
+      openRoles: 1,
+      now: NOW,
+    });
+    expect(s.minYears).toBe(2);
+    expect(s.reply.reasons.map((r) => r.text)).toContain("Asks for 2+ years of experience");
+    expect(scoreJob(job({ title: "Software Engineer", description: "5+ years of experience required. " + "x".repeat(200) }), { openRoles: 1, now: NOW }).fresherFriendly).toBe(false);
+  });
+
+  it("rewards postings open to freshers", () => {
+    const s = scoreJob(job({ title: "Software Engineer", description: "0-1 years of experience. " + "x".repeat(200) }), { openRoles: 1, now: NOW });
+    expect(s.reply.reasons.map((r) => r.text)).toContain("Open to freshers (0 years)");
+  });
+
+  it("does not apply year requirements to internships", () => {
+    const s = scoreJob(job({ title: "Backend Intern", description: "3+ years of experience preferred. " + "x".repeat(200) }), { openRoles: 1, now: NOW });
+    expect(s.minYears).toBeUndefined();
+  });
+});
+
+describe("company tier", () => {
+  it("uses the configured tier when no team size is known", () => {
+    const big = scoreJob(job(), { company: { key: "acme", name: "Acme", stage: "Large", sources: ["lever"] }, openRoles: 1, now: NOW });
+    expect(big.reply.reasons.some((r) => r.text.startsWith("Large company"))).toBe(true);
+    const yc = scoreJob(job(), { company: { key: "acme", name: "Acme", stage: "Large", teamSize: 15, sources: ["yc"] }, openRoles: 1, now: NOW });
+    expect(yc.reply.reasons.some((r) => r.text.startsWith("Large company"))).toBe(false);
+  });
+});
+
 describe("quadrantOf", () => {
   it("maps the 2x2", () => {
     expect(quadrantOf(80, 0, "low")).toBe("apply_now");

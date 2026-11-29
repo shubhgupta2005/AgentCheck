@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CompanyLead } from "@/lib/radar";
+import { CITY_FILTERS } from "@/lib/classify";
 import { matchSkills } from "@/lib/skills";
 import type { Quadrant, Scored, SourceId } from "@/lib/types";
 import { useResume } from "@/lib/use-resume";
@@ -20,6 +21,8 @@ export interface ClientJob extends Scored {
   salary?: string;
   preview: string;
   skills: string[];
+  cities: string[];
+  daysOpen?: number;
 }
 
 type WithMatch = ClientJob & { match: number | null };
@@ -85,7 +88,14 @@ export function RadarView({ data }: { data: ClientRadar }) {
   const [fresherOnly, setFresherOnly] = useState(true);
   const [query, setQuery] = useState("");
   const [sortByMatch, setSortByMatch] = useState(false);
+  const [cities, setCities] = useState<string[]>([]);
+  const [source, setSource] = useState<string>("all");
+  const [within, setWithin] = useState<number>(0);
+  const [salaryOnly, setSalaryOnly] = useState(false);
   const { resume } = useResume();
+
+  const toggleCity = (c: string) => setCities((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]));
+  const filtersOn = cities.length > 0 || source !== "all" || within > 0 || salaryOnly;
 
   const pool = useMemo<WithMatch[]>(() => {
     const q = query.trim().toLowerCase();
@@ -93,12 +103,16 @@ export function RadarView({ data }: { data: ClientRadar }) {
       .filter(
         (j) =>
           (!fresherOnly || j.fresherFriendly) &&
-          (!q || `${j.company} ${j.title} ${j.location}`.toLowerCase().includes(q)),
+          (!q || `${j.company} ${j.title} ${j.location}`.toLowerCase().includes(q)) &&
+          (cities.length === 0 || j.cities.some((c) => cities.includes(c))) &&
+          (source === "all" || j.source === source) &&
+          (within === 0 || (j.daysOpen !== undefined && j.daysOpen <= within)) &&
+          (!salaryOnly || !!j.salary),
       )
       .map((j) => ({ ...j, match: resume ? matchSkills(resume.skills, j.skills).score : null }));
     if (resume && sortByMatch) jobs.sort((a, b) => (b.match ?? -1) - (a.match ?? -1) || b.reply.score - a.reply.score);
     return jobs;
-  }, [data.jobs, fresherOnly, query, resume, sortByMatch]);
+  }, [data.jobs, fresherOnly, query, resume, sortByMatch, cities, source, within, salaryOnly]);
 
   const counts = useMemo(() => {
     const c: Record<Quadrant, number> = { apply_now: 0, worth_effort: 0, low_odds: 0, skip: 0 };
@@ -195,7 +209,7 @@ export function RadarView({ data }: { data: ClientRadar }) {
                 />
                 <label className="flex items-center gap-2 text-sm text-muted">
                   <input type="checkbox" checked={fresherOnly} onChange={(e) => setFresherOnly(e.target.checked)} />
-                  Hide senior roles
+                  Fresher-friendly only
                 </label>
                 {resume && (
                   <label className="flex items-center gap-2 text-sm text-muted">
@@ -203,6 +217,74 @@ export function RadarView({ data }: { data: ClientRadar }) {
                     Best skill match first
                   </label>
                 )}
+              </div>
+
+              <div className="mb-4 space-y-3 rounded-xl border border-border bg-surface p-3 text-sm">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Location">
+                  {CITY_FILTERS.map((c) => {
+                    const on = cities.includes(c);
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => toggleCity(c)}
+                        aria-pressed={on}
+                        className={`rounded-full border px-2.5 py-1 text-xs transition ${
+                          on ? "border-foreground bg-foreground text-background" : "border-border text-muted hover:text-foreground"
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-muted">
+                  <label className="flex items-center gap-2">
+                    Posted
+                    <select
+                      value={within}
+                      onChange={(e) => setWithin(Number(e.target.value))}
+                      className="rounded-md border border-border bg-background px-2 py-1 text-foreground"
+                    >
+                      <option value={0}>any time</option>
+                      <option value={3}>last 3 days</option>
+                      <option value={7}>last week</option>
+                      <option value={14}>last 2 weeks</option>
+                      <option value={30}>last month</option>
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    Source
+                    <select
+                      value={source}
+                      onChange={(e) => setSource(e.target.value)}
+                      className="rounded-md border border-border bg-background px-2 py-1 text-foreground"
+                    >
+                      <option value="all">all</option>
+                      {Object.keys(data.sources).map((s) => (
+                        <option key={s} value={s}>
+                          {SOURCE_LABEL[s as SourceId] ?? s}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={salaryOnly} onChange={(e) => setSalaryOnly(e.target.checked)} />
+                    Salary listed
+                  </label>
+                  {filtersOn && (
+                    <button
+                      onClick={() => {
+                        setCities([]);
+                        setSource("all");
+                        setWithin(0);
+                        setSalaryOnly(false);
+                      }}
+                      className="ml-auto underline"
+                    >
+                      Clear filters
+                    </button>
+                  )}
+                </div>
               </div>
 
               <ul className="space-y-3">
@@ -279,6 +361,11 @@ function JobCard({ job: j }: { job: WithMatch }) {
             <span className="rounded-md border border-border px-2 py-0.5" title={j.effort.reason}>
               ⏱ ~{j.effort.minutes} min · {j.effort.reason.split(" — ")[0]}
             </span>
+            {j.minYears !== undefined && (
+              <span className="rounded-md border border-border px-2 py-0.5">
+                {j.minYears === 0 ? "0 yrs exp" : `${j.minYears}+ yrs exp`}
+              </span>
+            )}
             {j.ghost.flags.map((f) => (
               <span key={f} className="rounded-md bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-300">
                 👻 {f}

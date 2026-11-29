@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { detectChannel, ghostPhrases, indiaFriendly, isTechRole, locationFit, regionLockedByText, seniority } from "../classify";
+import {
+  detectChannel,
+  ghostPhrases,
+  indiaFriendly,
+  isTechRole,
+  locationFit,
+  minYearsRequired,
+  regionLockedByText,
+  seniority,
+} from "../classify";
 
 describe("isTechRole", () => {
   it.each([
@@ -53,4 +62,23 @@ describe("ghostPhrases", () => {
   it("flags talent-pool language", () =>
     expect(ghostPhrases("Join our talent community for future opportunities")).toHaveLength(2));
   it("ignores normal descriptions", () => expect(ghostPhrases("Build APIs in Go with a small team")).toEqual([]));
+});
+
+describe("minYearsRequired", () => {
+  it.each([
+    ["Experience: 2–3 years", 2],
+    ["3+ years of professional experience building APIs", 3],
+    ["We want 5+ years experience overall and 2+ years with React", 5],
+    ["Minimum of 4 years in backend development", 4],
+    ["0-2 years of experience", 0],
+    ["1 to 3 yrs exp in Python", 1],
+    ["At least two years of experience with Go", 2],
+    ["Experience level: 6 years", 6],
+  ])("%s -> %s", (text, expected) => expect(minYearsRequired(text)).toBe(expected));
+
+  it.each([
+    ["Founded 10 years ago, we have deep experience in fintech"],
+    ["Build delightful experiences for millions of users"],
+    ["Our 4-year-old company is growing fast"],
+  ])("ignores %s", (text) => expect(minYearsRequired(text)).toBeUndefined());
 });

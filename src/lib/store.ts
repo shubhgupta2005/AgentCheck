@@ -104,8 +104,10 @@ export function applyCrawl(store: StoreData, raw: RawJob[], okScopes: Set<string
 export function upsertCompanies(store: StoreData, companies: Company[]): void {
   for (const c of companies) {
     const prev = store.companies[c.key];
+    // Only defined fields overwrite: a board entry ({stage}) must not erase YC's team size, and vice versa.
+    const defined = Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)) as Partial<Company>;
     store.companies[c.key] = prev
-      ? { ...prev, ...c, sources: [...new Set([...prev.sources, ...c.sources])] }
+      ? { ...prev, ...defined, sources: [...new Set([...prev.sources, ...c.sources])] }
       : c;
   }
 }

@@ -33,6 +33,8 @@ Every score is a sum of explained signals. Each card shows the `+12` / `-18` lin
 | Direct posts / email applications | HN posts are written by the team; email lands in a person's inbox |
 | Personal webmail recruiters | Hiring via `@gmail`/`@outlook` is a common scam pattern, so it gets flagged |
 | Seniority + location | Hides senior roles and US-only "remote" jobs a student in India can't get |
+| Years of experience | Reads "2–3 years", "5+ yrs exp", "at least 3 years" from the posting; 3+ years drops out of the fresher feed |
+| Company tier | `config/boards.json` marks boards `startup` or `large` when no exact team size is known |
 | Apply channel | Ashby/Lever/Greenhouse ≈ 5 min; Workday/Taleo ≈ 30+ min with account creation |
 
 ## Resume match & tailoring
@@ -95,4 +97,5 @@ supabase/migrations/        Postgres schema (jobs history, tracker, community re
 - [x] Job pages with the full posting + AI resume tailoring
 - [ ] Application tracker + "Did you hear back?" prompts → **real reply rates per company**
 - [ ] Personalised outreach drafts for company leads
-- [ ] More sources: Workday career sites, Indian startup boards
+- [x] Experience-years filter, location/recency/source/salary filters, CI on every push
+- [ ] More sources: Workday career sites, more Indian startup boards

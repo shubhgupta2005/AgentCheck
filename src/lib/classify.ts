@@ -25,6 +25,31 @@ export function seniority(title: string): Seniority {
   return "mid";
 }
 
+const NUM: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const N = `(\\d{1,2}|${Object.keys(NUM).join("|")})`;
+const RANGE = `${N}\\s*(?:\\+|plus)?\\s*(?:(?:-|–|—|to)\\s*${N}\\s*\\+?)?\\s*(?:years?|yrs?)`;
+// "3+ years of (professional) experience", "2-4 yrs exp", "experience: 2–3 years", "minimum of 5 years"
+const YEARS_THEN_EXP = new RegExp(`${RANGE}(?:\\s*'?s?)?(?:\\s+of)?(?:\\s+[\\w/+.-]+){0,4}?\\s+(?:experience|exp\\b|work(?:ing)? experience)`, "gi");
+const EXP_THEN_YEARS = new RegExp(`(?:experience|exp)\\s*(?:level)?\\s*[:\\-–]?\\s*(?:of\\s+)?(?:at least\\s+|minimum\\s+(?:of\\s+)?)?${RANGE}`, "gi");
+const MIN_YEARS = new RegExp(`(?:at least|minimum(?: of)?|min\\.?)\\s+${RANGE}`, "gi");
+
+const toNum = (s: string) => (s in NUM ? NUM[s.toLowerCase()] : parseInt(s, 10));
+
+/**
+ * The minimum years of experience a posting asks for, or undefined if it doesn't say.
+ * When several requirements appear ("5+ years overall, 2+ with React") the largest minimum wins.
+ */
+export function minYearsRequired(text: string): number | undefined {
+  let best: number | undefined;
+  for (const re of [YEARS_THEN_EXP, EXP_THEN_YEARS, MIN_YEARS]) {
+    for (const m of text.matchAll(re)) {
+      const lo = toNum(m[1].toLowerCase());
+      if (Number.isFinite(lo) && lo <= 20) best = best === undefined ? lo : Math.max(best, lo);
+    }
+  }
+  return best;
+}
+
 const INDIA =
   /\b(india|bengaluru|bangalore|mumbai|delhi|new delhi|ncr|gurgaon|gurugram|noida|pune|hyderabad|chennai|kolkata|ahmedabad|jaipur|kochi|indore|chandigarh|coimbatore|ist)\b/i;
 const GLOBAL_REMOTE =
@@ -121,4 +146,23 @@ const FREE_MAIL = /@(gmail|googlemail|outlook|hotmail|live|yahoo|ymail|proton|pr
 /** A company hiring through a personal webmail address is a common scam pattern targeting students. */
 export function freeMailRecruiter(email: string | undefined): boolean {
   return !!email && FREE_MAIL.test(email);
+}
+
+const CITY_PATTERNS: [string, RegExp][] = [
+  ["Bengaluru", /\b(bengaluru|bangalore|blr)\b/i],
+  ["Delhi NCR", /\b(delhi|new delhi|ncr|gurgaon|gurugram|noida|faridabad|ghaziabad)\b/i],
+  ["Mumbai", /\b(mumbai|navi mumbai|thane|bombay)\b/i],
+  ["Pune", /\bpune\b/i],
+  ["Hyderabad", /\b(hyderabad|secunderabad)\b/i],
+  ["Chennai", /\b(chennai|madras)\b/i],
+];
+
+export const CITY_FILTERS = [...CITY_PATTERNS.map(([c]) => c), "Remote", "Other India"] as const;
+
+/** City buckets for the feed's location filter. */
+export function cityTags(location: string, remote: boolean): string[] {
+  const tags = CITY_PATTERNS.filter(([, re]) => re.test(location)).map(([c]) => c);
+  if (remote || /\bremote\b/i.test(location)) tags.push("Remote");
+  if (!tags.length && locationFit(location, remote) === "india") tags.push("Other India");
+  return tags;
 }

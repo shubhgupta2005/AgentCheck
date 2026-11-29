@@ -1,4 +1,4 @@
-import { detectChannel, EFFORT, freeMailRecruiter, ghostPhrases, locationFit, seniority } from "./classify";
+import { detectChannel, EFFORT, freeMailRecruiter, ghostPhrases, locationFit, minYearsRequired, seniority } from "./classify";
 import { daysBetween } from "./text";
 import type { Company, FundingEvent, Job, Quadrant, Reason, Scored } from "./types";
 
@@ -43,6 +43,8 @@ export function scoreJob(job: Job, ctx: ScoreContext): Scored {
     else if (size > 5000) add(-18, `Very large company (${size.toLocaleString()} people) — ATS-filtered, high volume`);
     else if (size > 1000) add(-10, `Large company (${size.toLocaleString()} people) — high applicant volume`);
   }
+  else if (ctx.company?.stage === "Large") add(-12, "Large company — high applicant volume, ATS-filtered");
+  else if (ctx.company?.stage === "Startup") add(6, "Early-stage startup — small hiring team");
   if (ctx.company?.ycBatch) add(4, `YC-backed (${ctx.company.ycBatch})`);
 
   // ── Fresh funding = fresh hiring budget ──
@@ -85,6 +87,15 @@ export function scoreJob(job: Job, ctx: ScoreContext): Scored {
   if (level === "fresher") add(10, "Fresher-friendly role");
   else if (level === "senior") add(-18, "Senior role — expects years of experience");
 
+  // Internship postings rarely mean their "years" literally; judge everything else by the stated minimum.
+  const minYears = level === "fresher" && /intern|trainee/i.test(job.title) ? undefined : minYearsRequired(job.description);
+  if (minYears !== undefined && level !== "senior") {
+    if (minYears <= 1) add(6, minYears === 0 ? "Open to freshers (0 years)" : "Asks for just 1 year of experience");
+    else if (minYears === 2) add(-8, "Asks for 2+ years of experience");
+    else if (minYears <= 4) add(-18, `Asks for ${minYears}+ years of experience`);
+    else add(-28, `Asks for ${minYears}+ years of experience — not a fresher role`);
+  }
+
   const fit = locationFit(job.location, job.remote);
   if (fit === "india") add(5, "Located in India");
   else if (fit === "global_remote") add(3, "Remote — open worldwide");
@@ -125,7 +136,8 @@ export function scoreJob(job: Job, ctx: ScoreContext): Scored {
     effort: { ...eff, channel },
     ghost: { risk, flags },
     quadrant: quadrantOf(score, risk, eff.level),
-    fresherFriendly: level !== "senior",
+    fresherFriendly: level !== "senior" && (minYears === undefined || minYears <= 2),
+    minYears,
   };
 }
 

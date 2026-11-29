@@ -19,6 +19,7 @@ import {
   upsertCompanies,
   upsertFunding,
 } from "../src/lib/store";
+import { companyKey } from "../src/lib/text";
 import type { RawJob, SourceId } from "../src/lib/types";
 
 async function main() {
@@ -70,6 +71,11 @@ async function main() {
     okScopes.add(scopeOf({ source: b.ats, company: b.company }));
     raw.push(...jobs);
     counts[b.ats] = (counts[b.ats] ?? 0) + jobs.length;
+    if (b.tier) {
+      upsertCompanies(store, [
+        { key: companyKey(b.company), name: b.company, stage: b.tier === "large" ? "Large" : "Startup", sources: [b.ats] },
+      ]);
+    }
   }
 
   const yc = await run("yc", crawlYc);

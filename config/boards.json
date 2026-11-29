@@ -1,17 +1,26 @@
 {
-  "$comment": "Startup job boards to crawl. Add a company by its board slug: jobs.ashbyhq.com/<slug>, boards.greenhouse.io/<slug>, jobs.lever.co/<slug>.",
+  "$comment": "Startup job boards to crawl. Add a company by its board slug: jobs.ashbyhq.com/<slug>, boards.greenhouse.io/<slug>, jobs.lever.co/<slug>. Optional tier: \"startup\" (small team, +score) or \"large\" (high applicant volume, -score); YC team size overrides it.",
   "boards": [
-    { "ats": "ashby", "slug": "sarvam", "company": "Sarvam AI" },
+    { "ats": "ashby", "slug": "sarvam", "company": "Sarvam AI", "tier": "startup" },
     { "ats": "ashby", "slug": "atlan", "company": "Atlan" },
-    { "ats": "ashby", "slug": "composio", "company": "Composio" },
+    { "ats": "ashby", "slug": "composio", "company": "Composio", "tier": "startup" },
     { "ats": "ashby", "slug": "bolna", "company": "Bolna" },
+    { "ats": "ashby", "slug": "spotdraft", "company": "SpotDraft", "tier": "startup" },
+    { "ats": "ashby", "slug": "smallest", "company": "Smallest.ai", "tier": "startup" },
+    { "ats": "ashby", "slug": "ema", "company": "Ema", "tier": "startup" },
+    { "ats": "ashby", "slug": "supabase", "company": "Supabase", "tier": "startup" },
+    { "ats": "ashby", "slug": "polygon-labs", "company": "Polygon Labs" },
     { "ats": "greenhouse", "slug": "razorpaysoftwareprivatelimited", "company": "Razorpay" },
     { "ats": "greenhouse", "slug": "groww", "company": "Groww" },
-    { "ats": "greenhouse", "slug": "druva", "company": "Druva" },
+    { "ats": "greenhouse", "slug": "druva", "company": "Druva", "tier": "large" },
+    { "ats": "greenhouse", "slug": "sigmoid", "company": "Sigmoid" },
+    { "ats": "greenhouse", "slug": "inmobi", "company": "InMobi", "tier": "large" },
+    { "ats": "greenhouse", "slug": "gitlab", "company": "GitLab", "tier": "large" },
     { "ats": "lever", "slug": "cred", "company": "CRED" },
     { "ats": "lever", "slug": "zeta", "company": "Zeta" },
-    { "ats": "lever", "slug": "paytm", "company": "Paytm" },
+    { "ats": "lever", "slug": "paytm", "company": "Paytm", "tier": "large" },
     { "ats": "lever", "slug": "fampay", "company": "FamPay" },
-    { "ats": "lever", "slug": "pocketfm", "company": "Pocket FM" }
+    { "ats": "lever", "slug": "pocketfm", "company": "Pocket FM" },
+    { "ats": "lever", "slug": "mindtickle", "company": "Mindtickle" }
   ]
 }

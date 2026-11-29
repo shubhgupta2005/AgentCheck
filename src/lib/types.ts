@@ -91,6 +91,8 @@ export interface Scored {
   ghost: { risk: number; flags: string[] };
   quadrant: Quadrant;
   fresherFriendly: boolean;
+  /** Minimum years of experience the posting asks for, if stated. */
+  minYears?: number;
 }
 
 export type ScoredJob = Job & Scored & { funding?: FundingEvent; companyInfo?: Company };

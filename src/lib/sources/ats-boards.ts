@@ -7,6 +7,8 @@ export interface BoardConfig {
   ats: "ashby" | "greenhouse" | "lever";
   slug: string;
   company: string;
+  /** Rough company size, used by scoring when no exact team size is known (e.g. from YC). */
+  tier?: "startup" | "large";
 }
 
 interface AshbyJob {
