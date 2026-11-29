@@ -12,6 +12,8 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
+    # SUPABASE_URL / SUPABASE_SECRET_KEY are environment secrets on the "AgentCheck" environment.
+    environment: AgentCheck
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

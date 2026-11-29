@@ -26,7 +26,7 @@ async function main() {
   if (process.env.REQUIRE_SUPABASE && storeBackend() !== "supabase") {
     throw new Error(
       "REQUIRE_SUPABASE is set but SUPABASE_URL / SUPABASE_SECRET_KEY are missing. " +
-        "Add both as repository secrets: Settings → Secrets and variables → Actions → Repository secrets.",
+        "Add both as secrets on the AgentCheck environment (Settings → Environments → AgentCheck) or as repository secrets.",
     );
   }
   const store = await loadStore();
