@@ -1,29 +1,56 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the resolved theme on <html data-theme>, so the manual toggle and system mode both work. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   --background: #f7f7f5;
   --surface: #ffffff;
+  --surface-2: #f1f1ee;
   --foreground: #1a1a1a;
   --muted: #6b6b6b;
   --border: #e4e4e0;
+  --accent: #0f766e;
+  --accent-soft: #0f766e1a;
+  color-scheme: light;
 }
 
+:root[data-theme="dark"] {
+  --background: #0f1012;
+  --surface: #17181b;
+  --surface-2: #1e2024;
+  --foreground: #ececec;
+  --muted: #9a9a9a;
+  --border: #2a2b2f;
+  --accent: #2dd4bf;
+  --accent-soft: #2dd4bf1f;
+  color-scheme: dark;
+}
+
+/* Before the theme script runs (or if it can't), follow the system. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #0f1012;
     --surface: #17181b;
+    --surface-2: #1e2024;
     --foreground: #ececec;
     --muted: #9a9a9a;
     --border: #2a2b2f;
+    --accent: #2dd4bf;
+    --accent-soft: #2dd4bf1f;
+    color-scheme: dark;
   }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -31,4 +58,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

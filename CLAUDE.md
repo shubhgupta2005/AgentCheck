@@ -18,6 +18,10 @@ is to reply, flags ghost/scam listings, and matches/tailors the user's resume to
 - `src/lib/skills.ts`: skill dictionary + resume↔job matching (no AI)
 - `src/lib/tailor.ts`, `src/app/api/tailor`: Claude resume tailoring (needs `ANTHROPIC_API_KEY`)
 - `.github/workflows/crawl.yml`: crawls into Supabase twice a day; secrets live on the `AgentCheck` environment
+- `.github/workflows/ci.yml`: typecheck, lint, tests and build on every push to `main`
+- UI: `src/app/(feed)` is the home feed (route group so its loading skeleton doesn't wrap job pages and break 404s);
+  theme tokens live in `globals.css` (`dark:` follows `<html data-theme>`, set before paint by `src/lib/theme.ts`);
+  saved/hidden jobs and "new since last visit" are per-browser in `src/lib/use-job-prefs.ts`
 
 Resume text stays in the browser (localStorage); it is sent to the server only for parsing (not stored) and when the
 user clicks "Tailor my resume".

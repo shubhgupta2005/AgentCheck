@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobResumePanel } from "@/components/JobResumePanel";
+import { SaveButton } from "@/components/SaveButton";
 import { getScoredJob } from "@/lib/radar-server";
 import { extractSkills } from "@/lib/skills";
 import { daysBetween } from "@/lib/text";
@@ -66,7 +67,8 @@ export default async function JobPage({ params }: Props) {
       </Link>
 
       <header className="mt-4 mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{job.title}</h1>
+        <p className="text-sm font-medium text-accent">{job.company}</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{job.title}</h1>
         <p className="mt-1 text-muted">
           <span className="font-medium text-foreground">{job.company}</span>
           {job.location && <> · {job.location}</>}
@@ -82,6 +84,7 @@ export default async function JobPage({ params }: Props) {
           >
             {job.applyEmail ? `Email ${job.applyEmail}` : "Apply on company site"}
           </a>
+          <SaveButton jobId={job.id} />
           <a href={job.url} target="_blank" rel="noopener" className="text-sm text-muted underline">
             Original posting on {SOURCE_LABEL[job.source] ?? job.source}
           </a>

@@ -93,7 +93,7 @@ export function ResumeBar({ compact = false }: { compact?: boolean }) {
     <div className="rounded-xl border border-dashed border-border bg-surface p-4 text-sm">
       {picker}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-full sm:basis-0">
           <p className="font-medium">Add your resume to see your match % on every job</p>
           <p className="text-xs text-muted">PDF or text. It stays in this browser — nothing is saved on our servers.</p>
         </div>

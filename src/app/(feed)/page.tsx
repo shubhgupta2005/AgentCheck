@@ -29,6 +29,7 @@ export default async function Home() {
       skills: extractSkills(`${j.title}\n${j.description}`),
       cities: cityTags(j.location, j.remote),
       daysOpen: daysOpen(j, now),
+      firstSeenAt: j.firstSeenAt,
       reply: j.reply,
       effort: j.effort,
       ghost: j.ghost,
