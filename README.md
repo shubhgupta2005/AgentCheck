@@ -56,7 +56,7 @@ npm test           # parser, classifier, scoring and history tests
 
 > Behind a corporate/sandbox proxy, run the crawler with `NODE_USE_ENV_PROXY=1 npm run crawl` (Node ≥ 22.21).
 
-Run the crawler daily. Ghost detection gets better the longer history accumulates, because reposts and true
+The GitHub Action crawls twice a day (06:47 and 19:17 IST). Ghost detection gets better the longer history accumulates, because reposts and true
 "days open" can only be seen over time.
 
 ## Layout
