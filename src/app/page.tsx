@@ -1,11 +1,11 @@
 import { RadarView, type ClientRadar } from "@/components/RadarView";
-import { buildRadar } from "@/lib/radar";
-import { loadStore } from "@/lib/store";
+import { getRadar } from "@/lib/radar-server";
+import { extractSkills } from "@/lib/skills";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const radar = buildRadar(await loadStore({ forCrawl: false }));
+  const radar = await getRadar();
 
   // Ship only what the UI renders — descriptions are trimmed to a preview.
   const data: ClientRadar = {
@@ -23,6 +23,7 @@ export default async function Home() {
       location: j.location,
       salary: j.salary,
       preview: j.description.slice(0, 280),
+      skills: extractSkills(`${j.title}\n${j.description}`),
       reply: j.reply,
       effort: j.effort,
       ghost: j.ghost,

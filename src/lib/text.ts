@@ -41,7 +41,8 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-export function truncate(s: string, n = 1200): string {
+/** Cap stored descriptions (full postings are kept for the job page and resume tailoring). */
+export function truncate(s: string, n = 15_000): string {
   return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "…";
 }
 

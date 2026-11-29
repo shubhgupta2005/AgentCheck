@@ -1,8 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CompanyLead } from "@/lib/radar";
+import { matchSkills } from "@/lib/skills";
 import type { Quadrant, Scored, SourceId } from "@/lib/types";
+import { useResume } from "@/lib/use-resume";
+import { ResumeBar } from "./ResumeBar";
 
 export interface ClientJob extends Scored {
   id: string;
@@ -15,7 +19,10 @@ export interface ClientJob extends Scored {
   location: string;
   salary?: string;
   preview: string;
+  skills: string[];
 }
+
+type WithMatch = ClientJob & { match: number | null };
 
 export interface ClientRadar {
   jobs: ClientJob[];
@@ -77,15 +84,21 @@ export function RadarView({ data }: { data: ClientRadar }) {
   const [quadrant, setQuadrant] = useState<Quadrant>("apply_now");
   const [fresherOnly, setFresherOnly] = useState(true);
   const [query, setQuery] = useState("");
+  const [sortByMatch, setSortByMatch] = useState(false);
+  const { resume } = useResume();
 
-  const pool = useMemo(() => {
+  const pool = useMemo<WithMatch[]>(() => {
     const q = query.trim().toLowerCase();
-    return data.jobs.filter(
-      (j) =>
-        (!fresherOnly || j.fresherFriendly) &&
-        (!q || `${j.company} ${j.title} ${j.location}`.toLowerCase().includes(q)),
-    );
-  }, [data.jobs, fresherOnly, query]);
+    const jobs = data.jobs
+      .filter(
+        (j) =>
+          (!fresherOnly || j.fresherFriendly) &&
+          (!q || `${j.company} ${j.title} ${j.location}`.toLowerCase().includes(q)),
+      )
+      .map((j) => ({ ...j, match: resume ? matchSkills(resume.skills, j.skills).score : null }));
+    if (resume && sortByMatch) jobs.sort((a, b) => (b.match ?? -1) - (a.match ?? -1) || b.reply.score - a.reply.score);
+    return jobs;
+  }, [data.jobs, fresherOnly, query, resume, sortByMatch]);
 
   const counts = useMemo(() => {
     const c: Record<Quadrant, number> = { apply_now: 0, worth_effort: 0, low_odds: 0, skip: 0 };
@@ -123,6 +136,10 @@ export function RadarView({ data }: { data: ClientRadar }) {
         </div>
       ) : (
         <>
+          <div className="mb-6">
+            <ResumeBar />
+          </div>
+
           <nav className="mb-6 flex gap-1 rounded-lg border border-border bg-surface p-1 text-sm" role="tablist">
             {(
               [
@@ -180,6 +197,12 @@ export function RadarView({ data }: { data: ClientRadar }) {
                   <input type="checkbox" checked={fresherOnly} onChange={(e) => setFresherOnly(e.target.checked)} />
                   Hide senior roles
                 </label>
+                {resume && (
+                  <label className="flex items-center gap-2 text-sm text-muted">
+                    <input type="checkbox" checked={sortByMatch} onChange={(e) => setSortByMatch(e.target.checked)} />
+                    Best skill match first
+                  </label>
+                )}
               </div>
 
               <ul className="space-y-3">
@@ -212,7 +235,13 @@ export function RadarView({ data }: { data: ClientRadar }) {
   );
 }
 
-function JobCard({ job: j }: { job: ClientJob }) {
+function matchStyle(m: number): string {
+  if (m >= 70) return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+  if (m >= 40) return "bg-sky-500/15 text-sky-700 dark:text-sky-300";
+  return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+}
+
+function JobCard({ job: j }: { job: WithMatch }) {
   const [open, setOpen] = useState(false);
   const q = QUADRANTS.find((x) => x.id === j.quadrant)!;
   const apply = j.applyEmail ? `mailto:${j.applyEmail}` : (j.applyUrl ?? j.url);
@@ -228,8 +257,17 @@ function JobCard({ job: j }: { job: ClientJob }) {
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h2 className="font-semibold">{j.title}</h2>
+            <h2 className="font-semibold">
+              <Link href={`/jobs/${encodeURIComponent(j.id)}`} className="hover:underline">
+                {j.title}
+              </Link>
+            </h2>
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${TONE[q.tone].badge}`}>{q.label}</span>
+            {j.match !== null && (
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${matchStyle(j.match)}`}>
+                {j.match}% skill match
+              </span>
+            )}
           </div>
           <p className="text-sm text-muted">
             <span className="font-medium text-foreground">{j.company}</span>
@@ -277,6 +315,9 @@ function JobCard({ job: j }: { job: ClientJob }) {
             >
               {j.applyEmail ? `Email ${j.applyEmail}` : "Apply"}
             </a>
+            <Link href={`/jobs/${encodeURIComponent(j.id)}`} className="text-muted underline">
+              Details &amp; tailor resume
+            </Link>
             <a href={j.url} target="_blank" rel="noopener" className="text-muted underline">
               View on {SOURCE_LABEL[j.source]}
             </a>

@@ -42,3 +42,4 @@ next-env.d.ts
 
 # local crawl data (move to Supabase later)
 /data/
+!.env.example
